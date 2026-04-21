@@ -1,0 +1,1685 @@
+/* ================================================================
+   PROYECTO: ShopDash – Dashboard E-Commerce
+   ARCHIVO:  css/main.css
+   AUTOR:    Estudiante Programación Web
+   VERSION:  1.0.0
+   FECHA:    2024
+
+   METODOLOGÍA: BEM (Block Element Modifier)
+     .bloque {}
+     .bloque__elemento {}
+     .bloque__elemento--modificador {}
+
+   ÍNDICE DE CONTENIDOS:
+   01. Variables CSS (Design Tokens)
+   02. Reset & Base
+   03. Tipografía Base
+   04. Layout Principal (Grid)
+   05. Sidebar
+   06. Sidebar – Menú de Navegación
+   07. Sidebar – Submenú (Dropdown)
+   08. Navbar Superior
+   09. Contenido Principal (main)
+   10. Banner – Slider Estático
+   11. Toolbar – Barra de Filtros
+   12. Tarjeta de Producto
+   13. Estrellas de Rating
+   14. Paginación
+   15. Responsive – Tablet (≤ 992px)
+   16. Responsive – Móvil (≤ 576px)
+   17. Utilidades
+================================================================ */
+
+
+/* ================================================================
+   01. VARIABLES CSS (Design Tokens)
+   Centraliza todos los valores reutilizables del diseño.
+   Cambiar una variable actualiza toda la página.
+================================================================ */
+
+:root {
+
+  /* Paleta de colores principal */
+  --clr-primary:        #2c7be5;
+  --clr-primary-dark:   #1a5fb4;
+  --clr-primary-light:  rgba(44, 123, 229, 0.08);
+  --clr-primary-glow:   rgba(44, 123, 229, 0.25);
+
+  /* Colores de estado */
+  --clr-success:        #00d97e;
+  --clr-success-light:  rgba(0, 217, 126, 0.10);
+  --clr-danger:         #e63757;
+  --clr-danger-light:   rgba(230, 55, 87, 0.10);
+  --clr-warning:        #f6c90e;
+  --clr-warning-light:  rgba(246, 201, 14, 0.12);
+  --clr-info:           #39afd1;
+
+  /* Colores de precio */
+  --clr-price:          #e67e22;
+
+  /* Colores de superficie y fondo */
+  --clr-bg:             #edf2f9;
+  --clr-surface:        #ffffff;
+  --clr-surface-2:      #f9fbfd;
+  --clr-border:         #e3ebf6;
+  --clr-border-dark:    #d0dce8;
+
+  /* Colores de texto */
+  --clr-text:           #12263f;
+  --clr-text-secondary: #5e6e82;
+  --clr-text-muted:     #95aac9;
+  --clr-text-white:     #ffffff;
+
+  /* Tipografía */
+  --font-display:       'Plus Jakarta Sans', sans-serif;
+  --font-body:          'DM Sans', sans-serif;
+  --font-mono:          'JetBrains Mono', monospace;
+
+  /* Escala tipográfica */
+  --text-xs:   0.65rem;    /* 10.4px */
+  --text-sm:   0.8125rem;  /* 13px   */
+  --text-base: 0.875rem;   /* 14px   */
+  --text-md:   1rem;       /* 16px   */
+  --text-lg:   1.125rem;   /* 18px   */
+  --text-xl:   1.375rem;   /* 22px   */
+  --text-2xl:  1.75rem;    /* 28px   */
+
+  /* Espaciado */
+  --space-1:   0.25rem;   /* 4px  */
+  --space-2:   0.5rem;    /* 8px  */
+  --space-3:   0.75rem;   /* 12px */
+  --space-4:   1rem;      /* 16px */
+  --space-5:   1.25rem;   /* 20px */
+  --space-6:   1.5rem;    /* 24px */
+  --space-8:   2rem;      /* 32px */
+  --space-10:  2.5rem;    /* 40px */
+
+  /* Bordes redondeados */
+  --radius-xs: 0.25rem;   /* 4px  */
+  --radius-sm: 0.5rem;    /* 8px  */
+  --radius-md: 0.75rem;   /* 12px */
+  --radius-lg: 1rem;      /* 16px */
+  --radius-xl: 1.5rem;    /* 24px */
+  --radius-full: 9999px;
+
+  /* Sombras */
+  --shadow-xs: 0 1px 2px rgba(18, 38, 63, 0.06);
+  --shadow-sm: 0 2px 6px rgba(18, 38, 63, 0.08);
+  --shadow-md: 0 4px 16px rgba(18, 38, 63, 0.12);
+  --shadow-lg: 0 8px 32px rgba(18, 38, 63, 0.16);
+  --shadow-primary: 0 4px 14px rgba(44, 123, 229, 0.35);
+
+  /* Dimensiones estructurales */
+  --sidebar-width:   265px;
+  --navbar-height:   64px;
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+  --transition-slow: 350ms ease;
+}
+
+
+/* ================================================================
+   02. RESET & BASE
+   Normalizamos estilos inconsistentes entre navegadores.
+================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--clr-text);
+  background-color: var(--clr-bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Remover estilos de foco por defecto y reemplazar con uno accesible */
+:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+
+/* ================================================================
+   03. TIPOGRAFÍA BASE
+================================================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--clr-text);
+}
+
+
+/* ================================================================
+   04. LAYOUT PRINCIPAL
+   Usamos CSS Grid de dos columnas:
+   [sidebar | contenido]
+   El navbar ocupa solo la columna derecha.
+================================================================ */
+
+/* Bloque: .layout */
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: var(--navbar-height) 1fr;
+  grid-template-areas:
+    "sidebar  navbar"
+    "sidebar  main";
+  min-height: 100vh;
+}
+
+
+/* ================================================================
+   05. SIDEBAR
+   <aside> semántico para contenido de navegación secundaria.
+================================================================ */
+
+/* Bloque: .sidebar */
+.sidebar {
+  grid-area: sidebar;
+  background-color: var(--clr-surface);
+  border-right: 1px solid var(--clr-border);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  transition: left var(--transition-slow);
+
+  /* Scrollbar personalizada */
+  scrollbar-width: thin;
+  scrollbar-color: var(--clr-border) transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: var(--clr-border);
+  border-radius: var(--radius-full);
+}
+
+/* Elemento: .sidebar__brand */
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+  height: var(--navbar-height);
+  border-bottom: 1px solid var(--clr-border);
+  flex-shrink: 0;
+}
+
+/* Elemento: .sidebar__brand-logo */
+.sidebar__brand-logo {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--clr-primary) 0%, #1a5fb4 100%);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clr-text-white);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-primary);
+}
+
+/* Elemento: .sidebar__brand-name */
+.sidebar__brand-name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--clr-primary);
+  letter-spacing: -0.03em;
+}
+
+/* Elemento: .sidebar__content */
+.sidebar__content {
+  flex: 1;
+  padding-bottom: var(--space-6);
+}
+
+/* Elemento: .sidebar__section */
+.sidebar__section {
+  padding-top: var(--space-5);
+}
+
+/* Elemento: .sidebar__section-label */
+.sidebar__section-label {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--clr-text-muted);
+  padding: 0 var(--space-5) var(--space-2);
+}
+
+
+/* ================================================================
+   06. SIDEBAR – MENÚ DE NAVEGACIÓN
+================================================================ */
+
+/* Bloque: .nav-menu */
+.nav-menu {
+  width: 100%;
+}
+
+/* Elemento: .nav-menu__item */
+.nav-menu__item {
+  position: relative;
+}
+
+/* Elemento: .nav-menu__link */
+.nav-menu__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.55rem var(--space-5);
+  color: var(--clr-text-secondary);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 500;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+  position: relative;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav-menu__link:hover {
+  color: var(--clr-primary);
+  background-color: var(--clr-primary-light);
+}
+
+/* Elemento: .nav-menu__icon */
+.nav-menu__icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+/* Elemento: .nav-menu__text */
+.nav-menu__text {
+  flex: 1;
+}
+
+/* Elemento: .nav-menu__arrow */
+.nav-menu__arrow {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+  transition: transform var(--transition-base);
+  margin-left: auto;
+}
+
+/* Elemento: .nav-menu__badge */
+.nav-menu__badge {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+/* Modificador: badge de "New" */
+.nav-menu__badge--new {
+  background-color: var(--clr-success);
+  color: var(--clr-text-white);
+}
+
+/* Modificador: badge numérico */
+.nav-menu__badge--count {
+  background-color: var(--clr-primary);
+  color: var(--clr-text-white);
+}
+
+/* Modificador: badge de alerta */
+.nav-menu__badge--alert {
+  background-color: var(--clr-danger);
+  color: var(--clr-text-white);
+}
+
+/* Modificador: link activo */
+.nav-menu__link--active {
+  color: var(--clr-primary);
+  background-color: var(--clr-primary-light);
+  font-weight: 600;
+}
+
+/* Borde izquierdo en el link activo */
+.nav-menu__link--active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 55%;
+  background-color: var(--clr-primary);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+
+/* Modificador: link con submenú abierto (flecha rotada) */
+.nav-menu__link--expanded .nav-menu__arrow {
+  transform: rotate(90deg);
+  color: var(--clr-primary);
+}
+
+
+/* ================================================================
+   07. SIDEBAR – SUBMENÚ (Dropdown estático)
+================================================================ */
+
+/* Bloque: .submenu */
+.submenu {
+  background-color: var(--clr-surface-2);
+  border-top: 1px solid var(--clr-border);
+  border-bottom: 1px solid var(--clr-border);
+  padding: var(--space-2) 0;
+  overflow: hidden;
+}
+
+/* Modificador: .submenu--hidden (cerrado) */
+.submenu--hidden {
+  display: none;
+}
+
+/* Elemento: .submenu__link */
+.submenu__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.45rem var(--space-5) 0.45rem calc(var(--space-5) + 28px);
+  color: var(--clr-text-secondary);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+  position: relative;
+}
+
+.submenu__link::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--clr-border-dark);
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast);
+}
+
+.submenu__link:hover {
+  color: var(--clr-primary);
+  background-color: var(--clr-primary-light);
+}
+
+.submenu__link:hover::before {
+  background-color: var(--clr-primary);
+}
+
+/* Modificador: sublink activo */
+.submenu__link--active {
+  color: var(--clr-primary);
+  font-weight: 600;
+}
+
+.submenu__link--active::before {
+  background-color: var(--clr-primary);
+}
+
+
+/* ================================================================
+   08. NAVBAR SUPERIOR
+   <nav> semántico para la barra de navegación superior.
+================================================================ */
+
+/* Bloque: .navbar */
+.navbar {
+  grid-area: navbar;
+  background-color: var(--clr-surface);
+  border-bottom: 1px solid var(--clr-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-6);
+  height: var(--navbar-height);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Elemento: .navbar__left */
+.navbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Elemento: .navbar__hamburger */
+.navbar__hamburger {
+  display: none;
+  background: none;
+  border: none;
+  padding: var(--space-2);
+  font-size: 1.35rem;
+  color: var(--clr-text-secondary);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.navbar__hamburger:hover {
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+}
+
+/* Elemento: .navbar__search */
+.navbar__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--clr-bg);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  padding: 0.45rem var(--space-4);
+  width: 300px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.navbar__search:focus-within {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px var(--clr-primary-glow);
+}
+
+/* Elemento: .navbar__search-icon */
+.navbar__search-icon {
+  color: var(--clr-text-muted);
+  font-size: var(--text-md);
+  flex-shrink: 0;
+}
+
+/* Elemento: .navbar__search-input */
+.navbar__search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: var(--text-base);
+  color: var(--clr-text);
+  width: 100%;
+}
+
+.navbar__search-input::placeholder {
+  color: var(--clr-text-muted);
+}
+
+/* Elemento: .navbar__actions */
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Elemento: .navbar__action-btn */
+.navbar__action-btn {
+  position: relative;
+  background: none;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clr-text-secondary);
+  font-size: 1.1rem;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.navbar__action-btn:hover {
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+}
+
+/* Elemento: .navbar__action-badge */
+.navbar__action-badge {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  background-color: var(--clr-danger);
+  color: var(--clr-text-white);
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 2px solid var(--clr-surface);
+  line-height: 1;
+}
+
+/* Elemento: .navbar__divider */
+.navbar__divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--clr-border);
+  margin: 0 var(--space-2);
+}
+
+/* Elemento: .navbar__user */
+.navbar__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.navbar__user:hover {
+  background-color: var(--clr-bg);
+}
+
+/* Elemento: .navbar__avatar */
+.navbar__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 2px solid var(--clr-primary);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.navbar__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Elemento: .navbar__user-info */
+.navbar__user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Elemento: .navbar__user-name */
+.navbar__user-name {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--clr-text);
+  line-height: 1.2;
+}
+
+/* Elemento: .navbar__user-role */
+.navbar__user-role {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+  line-height: 1.2;
+}
+
+
+/* ================================================================
+   09. CONTENIDO PRINCIPAL
+   <main> es único en la página; agrupa todo el contenido central.
+================================================================ */
+
+/* Bloque: .main */
+.main {
+  grid-area: main;
+  padding: var(--space-6);
+  overflow-y: auto;
+  min-width: 0;
+}
+
+/* Elemento: .main__header */
+.main__header {
+  margin-bottom: var(--space-5);
+}
+
+/* Elemento: .main__breadcrumb */
+.main__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.main__breadcrumb-sep {
+  font-size: var(--text-xs);
+}
+
+.main__breadcrumb-current {
+  color: var(--clr-text);
+  font-weight: 500;
+}
+
+/* Elemento: .main__title */
+.main__title {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--clr-text);
+  letter-spacing: -0.02em;
+}
+
+
+/* ================================================================
+   10. BANNER – SLIDER ESTÁTICO
+   Presentación visual de un carrusel sin JavaScript.
+   Los controles y dots son puramente decorativos (estáticos).
+================================================================ */
+
+/* Bloque: .banner */
+.banner {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+  min-height: 190px;
+  background: linear-gradient(
+    135deg,
+    #0f2d5c 0%,
+    #1a4a8a 40%,
+    #2c7be5 100%
+  );
+  display: flex;
+  align-items: center;
+  box-shadow: var(--shadow-md);
+}
+
+/* Elemento: .banner__slide */
+.banner__slide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-6) var(--space-8);
+  gap: var(--space-6);
+}
+
+/* Elemento: .banner__content */
+.banner__content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Elemento: .banner__eyebrow */
+.banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Elemento: .banner__title */
+.banner__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--clr-text-white);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: var(--space-2);
+}
+
+.banner__title span {
+  color: var(--clr-warning);
+}
+
+/* Elemento: .banner__subtitle */
+.banner__subtitle {
+  font-size: var(--text-base);
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 380px;
+  margin-bottom: var(--space-5);
+}
+
+/* Elemento: .banner__actions */
+.banner__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Elemento: .banner__cta (call to action primario) */
+.banner__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--clr-text-white);
+  color: var(--clr-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 0.6rem var(--space-5);
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: var(--shadow-md);
+}
+
+.banner__cta:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Elemento: .banner__cta-secondary */
+.banner__cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 0.6rem var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.banner__cta-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Elemento: .banner__image */
+.banner__image {
+  width: 220px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.banner__image img {
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.4));
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* Elemento: .banner__controls (prev / next) */
+.banner__controls {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  pointer-events: none;
+}
+
+/* Elemento: .banner__control-btn */
+.banner__control-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  color: var(--clr-text-white);
+  font-size: var(--text-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: all;
+  transition: background-color var(--transition-fast);
+}
+
+.banner__control-btn:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Elemento: .banner__dots (indicadores de slides) */
+.banner__dots {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Elemento: .banner__dot */
+.banner__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.35);
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), width var(--transition-base);
+  padding: 0;
+}
+
+/* Modificador: punto activo */
+.banner__dot--active {
+  background-color: var(--clr-text-white);
+  width: 22px;
+}
+
+/* Elemento: .banner__badge-offer (etiqueta de oferta flotante) */
+.banner__badge-offer {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  background-color: var(--clr-danger);
+  color: var(--clr-text-white);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(2deg);
+}
+
+/* Decoración geométrica del banner */
+.banner::before {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: 260px;
+  width: 200px;
+  height: 200px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
+.banner::after {
+  content: "";
+  position: absolute;
+  bottom: -60px;
+  right: 80px;
+  width: 240px;
+  height: 240px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
+
+/* ================================================================
+   11. TOOLBAR – BARRA DE FILTROS
+================================================================ */
+
+/* Bloque: .toolbar */
+.toolbar {
+  background-color: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 0.7rem var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  box-shadow: var(--shadow-xs);
+  flex-wrap: wrap;
+}
+
+/* Elemento: .toolbar__info */
+.toolbar__info {
+  font-size: var(--text-base);
+  color: var(--clr-text-muted);
+}
+
+.toolbar__info strong {
+  color: var(--clr-text);
+  font-weight: 600;
+}
+
+/* Elemento: .toolbar__controls */
+.toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Elemento: .toolbar__select */
+.toolbar__select {
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem var(--space-3);
+  font-size: var(--text-base);
+  color: var(--clr-text);
+  background-color: var(--clr-bg);
+  outline: none;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%2395aac9' d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+}
+
+.toolbar__select:focus {
+  border-color: var(--clr-primary);
+}
+
+/* Elemento: .toolbar__label */
+.toolbar__label {
+  font-size: var(--text-base);
+  color: var(--clr-text-muted);
+  white-space: nowrap;
+}
+
+/* Elemento: .toolbar__view-group */
+.toolbar__view-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background-color: var(--clr-bg);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+/* Elemento: .toolbar__view-btn */
+.toolbar__view-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  color: var(--clr-text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.toolbar__view-btn:hover {
+  color: var(--clr-text);
+}
+
+/* Modificador: vista activa */
+.toolbar__view-btn--active {
+  background-color: var(--clr-surface);
+  color: var(--clr-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Elemento: .toolbar__sort-btn */
+.toolbar__sort-btn {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--clr-bg);
+  color: var(--clr-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.toolbar__sort-btn:hover {
+  border-color: var(--clr-primary);
+  color: var(--clr-primary);
+}
+
+
+/* ================================================================
+   12. TARJETA DE PRODUCTO
+   Usamos <article> porque cada producto es contenido independiente.
+================================================================ */
+
+/* Bloque: .product-list */
+.product-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Bloque: .product-card */
+.product-card {
+  background-color: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.product-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Elemento: .product-card__thumbnail */
+.product-card__thumbnail {
+  position: relative;
+  width: 230px;
+  min-width: 230px;
+  background-color: var(--clr-bg);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.product-card__thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-slow);
+}
+
+.product-card:hover .product-card__thumbnail img {
+  transform: scale(1.06);
+}
+
+/* Elemento: .product-card__status-badge */
+.product-card__status-badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  color: var(--clr-text-white);
+  z-index: 1;
+}
+
+/* Modificador: badge "New" */
+.product-card__status-badge--new {
+  background-color: var(--clr-success);
+  box-shadow: 0 2px 8px rgba(0, 217, 126, 0.4);
+}
+
+/* Modificador: badge "Sale" */
+.product-card__status-badge--sale {
+  background-color: var(--clr-warning);
+  color: var(--clr-text);
+}
+
+/* Modificador: badge "Out" */
+.product-card__status-badge--out {
+  background-color: var(--clr-danger);
+  box-shadow: 0 2px 8px rgba(230, 55, 87, 0.3);
+}
+
+/* Elemento: .product-card__body */
+.product-card__body {
+  flex: 1;
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Elemento: .product-card__category */
+.product-card__category {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  font-weight: 500;
+  margin-bottom: var(--space-2);
+}
+
+/* Elemento: .product-card__name */
+.product-card__name {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--clr-text);
+  margin-bottom: var(--space-3);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Elemento: .product-card__rating */
+.product-card__rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* Elemento: .product-card__rating-count */
+.product-card__rating-count {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  font-weight: 500;
+}
+
+/* Elemento: .product-card__details */
+.product-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Elemento: .product-card__detail-row */
+.product-card__detail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+}
+
+.product-card__detail-row i {
+  width: 14px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--clr-text-muted);
+}
+
+/* Elemento: .product-card__stock */
+.product-card__stock {
+  font-weight: 600;
+}
+
+/* Modificador: stock disponible */
+.product-card__stock--available {
+  color: var(--clr-success);
+}
+
+/* Modificador: stock agotado */
+.product-card__stock--out {
+  color: var(--clr-danger);
+}
+
+/* Modificador: stock bajo */
+.product-card__stock--low {
+  color: var(--clr-warning);
+}
+
+/* Elemento: .product-card__pricing */
+.product-card__pricing {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--space-5) var(--space-6) var(--space-5) var(--space-4);
+  gap: var(--space-4);
+  min-width: 210px;
+  border-left: 1px solid var(--clr-border);
+}
+
+/* Elemento: .product-card__price-group */
+.product-card__price-group {
+  text-align: right;
+}
+
+/* Elemento: .product-card__price */
+.product-card__price {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--clr-price);
+  line-height: 1;
+  margin-bottom: var(--space-1);
+}
+
+/* Elemento: .product-card__price-meta */
+.product-card__price-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* Elemento: .product-card__original */
+.product-card__original {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  text-decoration: line-through;
+}
+
+/* Elemento: .product-card__discount */
+.product-card__discount {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--clr-danger);
+  background-color: var(--clr-danger-light);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+}
+
+/* Elemento: .product-card__btn-group */
+.product-card__btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+/* Elemento: .product-card__btn */
+.product-card__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 0.5rem var(--space-4);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+/* Modificador: botón de carrito (primario) */
+.product-card__btn--cart {
+  background-color: var(--clr-primary);
+  color: var(--clr-text-white);
+  border: none;
+  box-shadow: var(--shadow-primary);
+}
+
+.product-card__btn--cart:hover {
+  background-color: var(--clr-primary-dark);
+  box-shadow: 0 6px 18px rgba(44, 123, 229, 0.45);
+  transform: translateY(-1px);
+}
+
+/* Modificador: botón de favorito (secundario) */
+.product-card__btn--fav {
+  background-color: transparent;
+  color: var(--clr-text-secondary);
+  border: 1.5px solid var(--clr-border);
+}
+
+.product-card__btn--fav:hover {
+  border-color: var(--clr-danger);
+  color: var(--clr-danger);
+  background-color: var(--clr-danger-light);
+}
+
+/* Modificador: botón deshabilitado */
+.product-card__btn--disabled {
+  background-color: var(--clr-border);
+  color: var(--clr-text-muted);
+  border: none;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.product-card__btn--disabled:hover {
+  transform: none;
+  background-color: var(--clr-border);
+  box-shadow: none;
+}
+
+
+/* ================================================================
+   13. ESTRELLAS DE RATING
+================================================================ */
+
+/* Bloque: .stars */
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+/* Elemento: .stars__item */
+.stars__item {
+  font-size: 1rem;
+  color: var(--clr-border-dark);
+}
+
+/* Modificador: estrella llena */
+.stars__item--full {
+  color: var(--clr-warning);
+}
+
+/* Modificador: estrella media (usando clip) */
+.stars__item--half {
+  position: relative;
+  color: var(--clr-border-dark);
+}
+
+.stars__item--half::before {
+  content: "★";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  overflow: hidden;
+  color: var(--clr-warning);
+}
+
+
+/* ================================================================
+   14. PAGINACIÓN
+================================================================ */
+
+/* Bloque: .pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-4);
+}
+
+/* Elemento: .pagination__btn */
+.pagination__btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--clr-border);
+  background-color: var(--clr-surface);
+  color: var(--clr-text-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.pagination__btn:hover {
+  border-color: var(--clr-primary);
+  color: var(--clr-primary);
+  background-color: var(--clr-primary-light);
+}
+
+/* Modificador: página activa */
+.pagination__btn--active {
+  background-color: var(--clr-primary);
+  border-color: var(--clr-primary);
+  color: var(--clr-text-white);
+  box-shadow: 0 2px 10px var(--clr-primary-glow);
+}
+
+.pagination__btn--active:hover {
+  background-color: var(--clr-primary-dark);
+  color: var(--clr-text-white);
+}
+
+/* Elemento: .pagination__ellipsis */
+.pagination__ellipsis {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clr-text-muted);
+  font-size: var(--text-md);
+}
+
+/* Elemento: .pagination__info */
+.pagination__info {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  margin-left: var(--space-3);
+}
+
+
+/* ================================================================
+   15. RESPONSIVE – TABLET (≤ 992px)
+   Breakpoint: los menús de Bootstrap usan 992px para lg.
+================================================================ */
+
+@media (max-width: 992px) {
+
+  /* El layout pasa a una sola columna */
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: var(--navbar-height) 1fr;
+    grid-template-areas:
+      "navbar"
+      "main";
+  }
+
+  /* El sidebar se convierte en un panel lateral (drawer) */
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    height: 100vh;
+    width: var(--sidebar-width);
+    z-index: 500;
+    transition: left var(--transition-slow);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Modificador: sidebar visible en móvil */
+  .sidebar--open {
+    left: 0;
+  }
+
+  /* Mostrar botón hamburguesa */
+  .navbar__hamburger {
+    display: flex;
+  }
+
+  /* Reducir ancho del buscador */
+  .navbar__search {
+    width: 220px;
+  }
+
+  /* Ocultar nombre e info del usuario en navbar */
+  .navbar__user-info {
+    display: none;
+  }
+
+  /* Reducir ancho de thumbnail */
+  .product-card__thumbnail {
+    width: 180px;
+    min-width: 180px;
+  }
+
+  /* Reducir padding del pricing */
+  .product-card__pricing {
+    min-width: 175px;
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-3);
+  }
+}
+
+
+/* ================================================================
+   16. RESPONSIVE – MÓVIL (≤ 576px)
+   Las tarjetas de producto se reorganizan en columna.
+================================================================ */
+
+@media (max-width: 576px) {
+
+  /* Reducir padding del contenido */
+  .main {
+    padding: var(--space-4);
+  }
+
+  /* Buscador más pequeño */
+  .navbar__search {
+    width: 160px;
+  }
+
+  /* Banner compacto */
+  .banner__slide {
+    padding: var(--space-5);
+  }
+
+  .banner__image {
+    display: none;
+  }
+
+  .banner__title {
+    font-size: var(--text-xl);
+  }
+
+  /* La tarjeta de producto pasa a columna */
+  .product-card {
+    flex-direction: column;
+  }
+
+  .product-card__thumbnail {
+    width: 100%;
+    min-width: 100%;
+    height: 200px;
+  }
+
+  /* El pricing pierde el borde izquierdo y se reorganiza */
+  .product-card__pricing {
+    border-left: none;
+    border-top: 1px solid var(--clr-border);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-width: unset;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .product-card__btn-group {
+    flex-direction: row;
+    width: auto;
+  }
+
+  /* Toolbar apilada */
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+}
+
+
+/* ================================================================
+   17. UTILIDADES
+   Clases de ayuda para uso puntual (no BEM, pero aceptadas).
+================================================================ */
+
+/* Overlay oscuro para el sidebar en móvil */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(12, 23, 48, 0.55);
+  z-index: 400;
+  backdrop-filter: blur(2px);
+}
+
+.overlay--visible {
+  display: block;
+}
+
+/* Separador visual */
+.divider {
+  height: 1px;
+  background-color: var(--clr-border);
+  margin: var(--space-2) 0;
+}

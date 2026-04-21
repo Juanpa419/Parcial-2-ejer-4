@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  PROYECTO: Dashboard E-Commerce tipo Falcon
+  AUTOR: Tu Nombre
+  DESCRIPCION: Lista de productos con sidebar, navbar y tarjetas
+  TECNOLOGIAS: HTML5, CSS3 (BEM), Bootstrap 5
+  ============================================================
+-->
+<html lang="es">
+
+<head>
+  <!-- =====================================================
+    META TAGS OBLIGATORIOS
+    Explicación para sustentar:
+    - charset: le dice al navegador qué codificación usar (acentos, ñ)
+    - viewport: hace que el sitio sea responsive en móviles
+    - author: quién hizo la página (buena práctica SEO)
+    - keywords: palabras clave para motores de búsqueda
+    - description: resumen que aparece en Google
+  ====================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Tu Nombre - Estudiante Programación Web" />
+  <meta name="keywords" content="ecommerce, productos, tienda online, dashboard, tecnología" />
+  <meta name="description" content="Dashboard de e-commerce con lista de productos, precios, descuentos y sistema de carrito de compras." />
+
+  <title>ShopDash | Dashboard E-Commerce</title>
+
+  <!-- Bootstrap 5 CSS (CDN)
+    Explicación: Bootstrap es un framework CSS que nos da:
+    - Sistema de grillas (12 columnas) para layouts
+    - Componentes ya hechos (botones, cards, etc.)
+    - Clases responsive (col-md-6 = 50% en tablet en adelante)
+  -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons: íconos de corazón, carrito, campana, etc. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+
+  <!-- Google Fonts: Tipografía distintiva -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- ====================================================
+    CSS PROPIO CON METODOLOGÍA BEM
+    Estructura:
+    - Variables CSS (colores, sombras)
+    - Bloque: .navbar-top
+    - Bloque: .sidebar
+    - Bloque: .product-card
+    - Bloque: .badge-new
+    - Bloque: .star-rating
+    etc.
+  ===================================================== -->
+  <style>
+
+    /* =====================================================
+      VARIABLES CSS GLOBALES
+      Explicación: Las variables CSS (--nombre) nos permiten
+      reutilizar valores en toda la hoja de estilos.
+      Si quiero cambiar el color primario, solo lo cambio aquí.
+    ====================================================== */
+    :root {
+      --color-primary:       #2c7be5;
+      --color-primary-dark:  #1a5fb4;
+      --color-success:       #00d97e;
+      --color-danger:        #e63757;
+      --color-warning:       #f6c90e;
+      --color-text:          #12263f;
+      --color-text-muted:    #95aac9;
+      --color-bg:            #edf2f9;
+      --color-sidebar:       #ffffff;
+      --color-card:          #ffffff;
+      --color-price:         #e67e22;
+      --color-border:        #e3ebf6;
+      --shadow-sm:           0 0.125rem 0.25rem rgba(18,38,63,.075);
+      --shadow-md:           0 0.5rem 1.5rem rgba(18,38,63,.10);
+      --shadow-lg:           0 1rem 3rem rgba(18,38,63,.15);
+      --radius-sm:           0.5rem;
+      --radius-md:           0.75rem;
+      --radius-lg:           1rem;
+      --font-main:           'Plus Jakarta Sans', sans-serif;
+      --font-body:           'DM Sans', sans-serif;
+      --sidebar-width:       260px;
+      --navbar-height:       64px;
+      --transition:          0.2s ease;
+    }
+
+    /* =====================================================
+      RESET & BASE
+      Explicación: Normalizamos estilos por defecto del navegador
+    ====================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================
+      BLOQUE: .layout
+      Explicación: Este es el contenedor principal que usa
+      CSS Grid para dividir la página en sidebar + contenido.
+      Es el "esqueleto" del dashboard.
+    ====================================================== */
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      grid-template-rows: var(--navbar-height) 1fr;
+      grid-template-areas:
+        "sidebar navbar"
+        "sidebar main";
+      min-height: 100vh;
+    }
+
+    /* =====================================================
+      BLOQUE: .navbar-top
+      Explicación: <nav> se usa para bloques de navegación.
+      Es semántico: le dice al navegador y a lectores de pantalla
+      que este bloque es una barra de navegación.
+    ====================================================== */
+    .navbar-top {
+      grid-area: navbar;
+      background: var(--color-sidebar);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      height: var(--navbar-height);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ELEMENTO: .navbar-top__search */
+    .navbar-top__search {
+      display: flex;
+      align-items: center;
+      background: var(--color-bg);
+      border: 1.5px solid var(--color-border);
+      border-radius: 2rem;
+      padding: 0.45rem 1rem;
+      gap: 0.5rem;
+      width: 320px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .navbar-top__search:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(44,123,229,.15);
+    }
+
+    .navbar-top__search input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.875rem;
+      width: 100%;
+      color: var(--color-text);
+      font-family: var(--font-body);
+    }
+
+    .navbar-top__search input::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    .navbar-top__search i {
+      color: var(--color-text-muted);
+      font-size: 1rem;
+    }
+
+    /* ELEMENTO: .navbar-top__actions */
+    .navbar-top__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .navbar-top__icon-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text);
+      font-size: 1.1rem;
+      transition: background var(--transition);
+    }
+
+    .navbar-top__icon-btn:hover {
+      background: var(--color-bg);
+    }
+
+    /* MODIFICADOR: badge de notificación */
+    .navbar-top__badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--color-danger);
+      color: white;
+      font-size: 0.55rem;
+      font-weight: 700;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-main);
+    }
+
+    .navbar-top__avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid var(--color-primary);
+    }
+
+    .navbar-top__avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* =====================================================
+      BLOQUE: .sidebar
+      Explicación: <aside> es la etiqueta semántica correcta
+      para contenido secundario o de navegación lateral.
+      Es más descriptivo que <div> para el navegador y SEO.
+    ====================================================== */
+    .sidebar {
+      grid-area: sidebar;
+      background: var(--color-sidebar);
+      border-right: 1px solid var(--color-border);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Ocultar scrollbar pero mantener funcionalidad */
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+
+    /* ELEMENTO: .sidebar__brand */
+    .sidebar__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      height: var(--navbar-height);
+      border-bottom: 1px solid var(--color-border);
+      text-decoration: none;
+    }
+
+    .sidebar__brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--color-primary);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: var(--font-main);
+    }
+
+    .sidebar__brand-name {
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--color-primary);
+      letter-spacing: -0.5px;
+    }
+
+    /* ELEMENTO: .sidebar__section */
+    .sidebar__section {
+      padding: 1rem 0 0.5rem;
+    }
+
+    .sidebar__section-title {
+      font-family: var(--font-main);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      padding: 0.25rem 1.25rem 0.5rem;
+    }
+
+    /* ELEMENTO: .sidebar__link */
+    .sidebar__link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1.25rem;
+      color: #5e6e82;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-family: var(--font-main);
+      border-radius: 0;
+      transition: all var(--transition);
+      position: relative;
+    }
+
+    .sidebar__link:hover {
+      color: var(--color-primary);
+      background: rgba(44,123,229,.06);
+    }
+
+    /* MODIFICADOR: .sidebar__link--active */
+    .sidebar__link--active {
+      color: var(--color-primary);
+      background: rgba(44,123,229,.08);
+      font-weight: 600;
+    }
+
+    .sidebar__link--active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      background: var(--color-primary);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .sidebar__link i {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar__link-badge {
+      margin-left: auto;
+      background: var(--color-primary);
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2rem;
+      font-family: var(--font-main);
+    }
+
+    /* MODIFICADOR de badge: nuevo */
+    .sidebar__link-badge--new {
+      background: var(--color-success);
+    }
+
+    /* =====================================================
+      BLOQUE: .main-content
+      Explicación: <main> es la etiqueta semántica para el
+      contenido principal de la página. Solo debe haber
+      UN <main> por página. Importante para accesibilidad.
+    ====================================================== */
+    .main-content {
+      grid-area: main;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    /* =====================================================
+      BLOQUE: .toolbar
+      Barra de herramientas encima de los productos
+    ====================================================== */
+    .toolbar {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ELEMENTO: .toolbar__info */
+    .toolbar__info {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    .toolbar__info strong {
+      color: var(--color-text);
+    }
+
+    /* ELEMENTO: .toolbar__controls */
+    .toolbar__controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toolbar__select {
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.875rem;
+      font-family: var(--font-body);
+      color: var(--color-text);
+      background: var(--color-bg);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .toolbar__sort {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+    }
+
+    .toolbar__sort select {
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.75rem;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--color-text);
+      background: var(--color-bg);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .toolbar__view-btn {
+      background: none;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--color-text-muted);
+      transition: all var(--transition);
+    }
+
+    .toolbar__view-btn:hover,
+    .toolbar__view-btn--active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white;
+    }
+
+    /* =====================================================
+      BLOQUE: .product-card
+      Explicación: <article> se usa para contenido independiente
+      que podría "sacarse" de la página y tener sentido por sí solo.
+      Un producto es perfectamente un <article>.
+    ====================================================== */
+    .product-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition), transform var(--transition);
+    }
+
+    .product-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    /* ELEMENTO: .product-card__image-wrap */
+    .product-card__image-wrap {
+      position: relative;
+      width: 220px;
+      min-width: 220px;
+      background: var(--color-bg);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .product-card__image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .product-card:hover .product-card__image-wrap img {
+      transform: scale(1.05);
+    }
+
+    /* ELEMENTO: .product-card__badge */
+    .product-card__badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      background: var(--color-success);
+      color: white;
+      font-family: var(--font-main);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 2rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* MODIFICADOR: badge de stock agotado */
+    .product-card__badge--out {
+      background: var(--color-danger);
+    }
+
+    /* ELEMENTO: .product-card__body */
+    .product-card__body {
+      padding: 1.25rem 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ELEMENTO: .product-card__category */
+    .product-card__category {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* ELEMENTO: .product-card__name */
+    .product-card__name {
+      font-family: var(--font-main);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+
+    /* ELEMENTO: .product-card__rating */
+    .product-card__rating {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* =====================================================
+      BLOQUE: .star-rating
+      Explicación: Las estrellas se hacen con caracteres ★
+      y colores CSS. No necesitamos imágenes.
+    ====================================================== */
+    .star-rating {
+      display: flex;
+      gap: 1px;
+    }
+
+    .star-rating__star {
+      color: var(--color-border);
+      font-size: 0.95rem;
+    }
+
+    /* MODIFICADOR: estrella activa */
+    .star-rating__star--filled {
+      color: var(--color-warning);
+    }
+
+    /* MODIFICADOR: estrella mitad */
+    .star-rating__star--half {
+      position: relative;
+      color: var(--color-border);
+    }
+
+    .product-card__rating-count {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    /* ELEMENTO: .product-card__meta */
+    .product-card__meta {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .product-card__meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* ELEMENTO: .product-card__stock */
+    .product-card__stock {
+      font-weight: 600;
+    }
+
+    /* MODIFICADOR: disponible */
+    .product-card__stock--available {
+      color: var(--color-success);
+    }
+
+    /* MODIFICADOR: agotado */
+    .product-card__stock--out {
+      color: var(--color-danger);
+    }
+
+    /* ELEMENTO: .product-card__actions */
+    .product-card__actions {
+      padding: 1.25rem 1.5rem 1.25rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.85rem;
+      min-width: 200px;
+    }
+
+    /* ELEMENTO: .product-card__price-block */
+    .product-card__price-block {
+      text-align: right;
+    }
+
+    /* ELEMENTO: .product-card__price */
+    .product-card__price {
+      font-family: var(--font-main);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--color-price);
+      line-height: 1;
+    }
+
+    /* ELEMENTO: .product-card__original-price */
+    .product-card__original-price {
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+      text-decoration: line-through;
+      margin-right: 0.4rem;
+    }
+
+    /* ELEMENTO: .product-card__discount */
+    .product-card__discount {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--color-danger);
+      background: rgba(230,55,87,.1);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: var(--font-main);
+    }
+
+    /* ELEMENTO: .product-card__btn-fav */
+    .product-card__btn-fav {
+      background: none;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: var(--font-main);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all var(--transition);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .product-card__btn-fav:hover {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+      background: rgba(230,55,87,.05);
+    }
+
+    /* ELEMENTO: .product-card__btn-cart */
+    .product-card__btn-cart {
+      background: var(--color-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: var(--font-main);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      justify-content: center;
+      letter-spacing: 0.02em;
+      transition: all var(--transition);
+      box-shadow: 0 4px 12px rgba(44,123,229,.3);
+    }
+
+    .product-card__btn-cart:hover {
+      background: var(--color-primary-dark);
+      box-shadow: 0 6px 16px rgba(44,123,229,.4);
+      transform: translateY(-1px);
+    }
+
+    /* MODIFICADOR: botón deshabilitado (stock agotado) */
+    .product-card__btn-cart--disabled {
+      background: var(--color-border);
+      color: var(--color-text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .product-card__btn-cart--disabled:hover {
+      transform: none;
+      background: var(--color-border);
+      box-shadow: none;
+    }
+
+    /* =====================================================
+      BLOQUE: .pagination
+    ====================================================== */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 1.5rem;
+    }
+
+    .pagination-bar__btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-text-muted);
+      font-weight: 600;
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .pagination-bar__btn:hover {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white;
+    }
+
+    /* MODIFICADOR: página activa */
+    .pagination-bar__btn--active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(44,123,229,.3);
+    }
+
+    /* =====================================================
+      HAMBURGER BUTTON (solo visible en móvil)
+    ====================================================== */
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--color-text);
+      padding: 0.25rem;
+    }
+
+    /* =====================================================
+      OVERLAY para móvil (oscurece el fondo cuando el sidebar está abierto)
+    ====================================================== */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 200;
+    }
+
+    .sidebar-overlay--visible {
+      display: block;
+    }
+
+    /* =====================================================
+      RESPONSIVE DESIGN
+      Explicación: @media queries cambian los estilos según
+      el tamaño de pantalla.
+      - max-width: 992px → tablets y menores
+      - max-width: 576px → solo celulares
+      
+      Bootstrap usa estos breakpoints:
+      xs: <576px | sm: ≥576px | md: ≥768px | lg: ≥992px | xl: ≥1200px
+    ====================================================== */
+
+    /* TABLET (≤ 992px) */
+    @media (max-width: 992px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: var(--navbar-height) 1fr;
+        grid-template-areas:
+          "navbar"
+          "main";
+      }
+
+      /* El sidebar se convierte en un drawer (panel deslizante) */
+      .sidebar {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        z-index: 300;
+        width: var(--sidebar-width);
+        height: 100vh;
+        transition: left 0.3s ease;
+      }
+
+      /* MODIFICADOR: sidebar abierto */
+      .sidebar--open {
+        left: 0;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .navbar-top__search {
+        width: 220px;
+      }
+
+      .product-card__image-wrap {
+        width: 160px;
+        min-width: 160px;
+      }
+
+      .product-card__actions {
+        min-width: 160px;
+      }
+    }
+
+    /* MÓVIL (≤ 576px) */
+    @media (max-width: 576px) {
+      .main-content {
+        padding: 1rem;
+      }
+
+      /* Las tarjetas pasan a diseño vertical */
+      .product-card {
+        flex-direction: column;
+      }
+
+      .product-card__image-wrap {
+        width: 100%;
+        min-width: 100%;
+        height: 200px;
+      }
+
+      .product-card__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 1rem;
+        min-width: unset;
+        width: 100%;
+        align-items: center;
+      }
+
+      .product-card__price-block {
+        text-align: left;
+        flex: 1;
+      }
+
+      .product-card__btn-fav,
+      .product-card__btn-cart {
+        width: auto;
+        flex: 1;
+      }
+
+      .navbar-top__search {
+        width: 150px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================
+    SIDEBAR OVERLAY (para móvil)
+    Al hacer clic cierra el sidebar
+  ====================================================== -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- =====================================================
+    LAYOUT PRINCIPAL
+    Explicación: Este div actúa como "contenedor raíz" del grid.
+    Todo el layout de columnas y filas depende de él.
+  ====================================================== -->
+  <div class="layout">
+
+    <!-- =====================================================
+      SIDEBAR
+      Usamos <aside> porque es contenido de navegación secundaria.
+      <nav> dentro de <aside> porque contiene links de navegación.
+    ====================================================== -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Marca / Logo -->
+      <a href="#" class="sidebar__brand">
+        <div class="sidebar__brand-icon">S</div>
+        <span class="sidebar__brand-name">ShopDash</span>
+      </a>
+
+      <!-- Sección: App -->
+      <nav class="sidebar__section">
+        <p class="sidebar__section-title">App</p>
+
+        <!-- EXPLICACIÓN: Cada <a> es un link.
+          La clase --active marca el link actual (activo).
+          Los íconos son de Bootstrap Icons (clase bi-*) -->
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-grid-1x2"></i>
+          Dashboard
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-calendar3"></i>
+          Calendar
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-chat-dots"></i>
+          Chat
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-envelope"></i>
+          Email
+        </a>
+        <a href="#" class="sidebar__link sidebar__link--active">
+          <i class="bi bi-cart3"></i>
+          E-Commerce
+          <span class="sidebar__link-badge sidebar__link-badge--new">New</span>
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-mortarboard"></i>
+          E-Learning
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-kanban"></i>
+          Kanban
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-people"></i>
+          Social
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-headset"></i>
+          Support Desk
+          <span class="sidebar__link-badge">3</span>
+        </a>
+      </nav>
+
+      <!-- Sección: Pages -->
+      <nav class="sidebar__section">
+        <p class="sidebar__section-title">Pages</p>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-flag"></i>
+          Starter
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-globe"></i>
+          Landing
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-lock"></i>
+          Authentication
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-person"></i>
+          User
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-tag"></i>
+          Pricing
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-question-circle"></i>
+          FAQ
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-exclamation-triangle"></i>
+          Errors
+        </a>
+      </nav>
+
+      <!-- Sección: Modules -->
+      <nav class="sidebar__section">
+        <p class="sidebar__section-title">Modules</p>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-ui-checks"></i>
+          Forms
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-table"></i>
+          Tables
+        </a>
+        <a href="#" class="sidebar__link">
+          <i class="bi bi-bar-chart"></i>
+          Charts
+        </a>
+      </nav>
+
+    </aside>
+
+    <!-- =====================================================
+      NAVBAR SUPERIOR
+      <nav> porque contiene la barra de navegación superior.
+    ====================================================== -->
+    <nav class="navbar-top">
+
+      <!-- Botón hamburguesa (solo móvil) -->
+      <button class="hamburger" id="hamburgerBtn" onclick="openSidebar()" aria-label="Abrir menú">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <!-- Buscador
+        Explicación: <input type="search"> es más semántico que type="text"
+        porque dice al navegador que es un campo de búsqueda.
+      -->
+      <div class="navbar-top__search">
+        <i class="bi bi-search"></i>
+        <input type="search" placeholder="Buscar productos..." aria-label="Buscar" />
+      </div>
+
+      <!-- Íconos de acción -->
+      <div class="navbar-top__actions">
+        <!-- Modo oscuro -->
+        <button class="navbar-top__icon-btn" title="Modo oscuro" aria-label="Cambiar tema">
+          <i class="bi bi-moon"></i>
+        </button>
+
+        <!-- Carrito -->
+        <button class="navbar-top__icon-btn" title="Carrito" aria-label="Ver carrito">
+          <i class="bi bi-cart3"></i>
+          <span class="navbar-top__badge">9</span>
+        </button>
+
+        <!-- Notificaciones -->
+        <button class="navbar-top__icon-btn" title="Notificaciones" aria-label="Notificaciones">
+          <i class="bi bi-bell"></i>
+          <span class="navbar-top__badge">3</span>
+        </button>
+
+        <!-- Apps grid -->
+        <button class="navbar-top__icon-btn" title="Apps" aria-label="Menú de apps">
+          <i class="bi bi-grid-3x3-gap"></i>
+        </button>
+
+        <!-- Avatar de usuario -->
+        <div class="navbar-top__avatar" title="Mi perfil">
+          <!-- Imagen generada por avatars.dicebear.com (placeholder) -->
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=dashboard" alt="Avatar usuario" />
+        </div>
+      </div>
+    </nav>
+
+    <!-- =====================================================
+      CONTENIDO PRINCIPAL
+      <main> es LA etiqueta semántica principal.
+      Solo debe haber UN <main> por página.
+      Los lectores de pantalla saltan directo a <main>.
+    ====================================================== -->
+    <main class="main-content">
+
+      <!-- Barra de herramientas / filtros -->
+      <div class="toolbar">
+        <div class="toolbar__info">
+          Mostrando <strong>1–6</strong> de <strong>9 Productos</strong>
+        </div>
+        <div class="toolbar__controls">
+          <select class="toolbar__select" aria-label="Productos por página">
+            <option>6</option>
+            <option>12</option>
+            <option>24</option>
+          </select>
+          <div class="toolbar__sort">
+            <span>Ordenar por:</span>
+            <select aria-label="Criterio de ordenación">
+              <option>Precio</option>
+              <option>Nombre</option>
+              <option>Rating</option>
+              <option>Descuento</option>
+            </select>
+          </div>
+          <button class="toolbar__view-btn" aria-label="Vista lista">
+            <i class="bi bi-list-ul"></i>
+          </button>
+          <button class="toolbar__view-btn toolbar__view-btn--active" aria-label="Vista grilla">
+            <i class="bi bi-grid"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- =====================================================
+        LISTA DE PRODUCTOS
+        <section> agrupa contenido relacionado con un tema.
+        Usamos <article> para cada producto porque cada uno
+        es una unidad de contenido independiente.
+      ====================================================== -->
+      <section aria-label="Lista de productos">
+
+        <!-- ==========================================
+          PRODUCTO 1: Logitech G305
+          Estructura BEM:
+            .product-card (BLOQUE)
+            .product-card__image-wrap (ELEMENTO)
+            .product-card__badge (ELEMENTO)
+            .product-card__body (ELEMENTO)
+            .product-card__price--offer (MODIFICADOR)
+        =========================================== -->
+        <article class="product-card">
+          <div class="product-card__image-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&q=80"
+              alt="Logitech G305 Gaming Mouse - ratón inalámbrico para gaming"
+              loading="lazy"
+            />
+            <span class="product-card__badge">New</span>
+          </div>
+
+          <div class="product-card__body">
+            <p class="product-card__category">
+              <i class="bi bi-laptop"></i> Computer &amp; Accessories
+            </p>
+            <h2 class="product-card__name">Logitech G305 Gaming Mouse</h2>
+
+            <!-- Rating con estrellas -->
+            <div class="product-card__rating">
+              <div class="star-rating" role="img" aria-label="Rating: 3.5 de 5 estrellas">
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--half">★</span>
+                <span class="star-rating__star">★</span>
+              </div>
+              <span class="product-card__rating-count">(6)</span>
+            </div>
+
+            <div class="product-card__meta">
+              <span><i class="bi bi-truck"></i> Envío: <strong>$20</strong></span>
+              <span>
+                Stock:
+                <span class="product-card__stock product-card__stock--available">
+                  <i class="bi bi-check-circle-fill"></i> Disponible
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div class="product-card__actions">
+            <div class="product-card__price-block">
+              <div class="product-card__price">$47.5</div>
+              <div>
+                <span class="product-card__original-price">$95</span>
+                <span class="product-card__discount">-50%</span>
+              </div>
+            </div>
+            <button class="product-card__btn-fav" aria-label="Agregar a favoritos">
+              <i class="bi bi-heart"></i> Favourite
+            </button>
+            <button class="product-card__btn-cart" aria-label="Agregar al carrito">
+              <i class="bi bi-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+        </article>
+
+        <!-- PRODUCTO 2: Apple Watch Series 4 -->
+        <article class="product-card">
+          <div class="product-card__image-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400&q=80"
+              alt="Apple Watch Series 4 44mm GPS - smartwatch"
+              loading="lazy"
+            />
+            <span class="product-card__badge">New</span>
+          </div>
+
+          <div class="product-card__body">
+            <p class="product-card__category">
+              <i class="bi bi-smartwatch"></i> Watches &amp; Accessories
+            </p>
+            <h2 class="product-card__name">Apple Watch Series 4 44mm GPS Only</h2>
+
+            <div class="product-card__rating">
+              <div class="star-rating" role="img" aria-label="Rating: 5 de 5 estrellas">
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+              </div>
+              <span class="product-card__rating-count">(4)</span>
+            </div>
+
+            <div class="product-card__meta">
+              <span><i class="bi bi-truck"></i> Envío: <strong>$24</strong></span>
+              <span>
+                Stock:
+                <span class="product-card__stock product-card__stock--available">
+                  <i class="bi bi-check-circle-fill"></i> Disponible
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div class="product-card__actions">
+            <div class="product-card__price-block">
+              <div class="product-card__price">$360</div>
+              <div>
+                <span class="product-card__original-price">$400</span>
+                <span class="product-card__discount">-10%</span>
+              </div>
+            </div>
+            <button class="product-card__btn-fav" aria-label="Agregar a favoritos">
+              <i class="bi bi-heart"></i> Favourite
+            </button>
+            <button class="product-card__btn-cart" aria-label="Agregar al carrito">
+              <i class="bi bi-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+        </article>
+
+        <!-- PRODUCTO 3: Canon Zoom Lens (Stock Out) -->
+        <article class="product-card">
+          <div class="product-card__image-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1502920514313-52581002a659?w=400&q=80"
+              alt="Canon Standard Zoom Lens - lente fotográfico"
+              loading="lazy"
+            />
+            <span class="product-card__badge product-card__badge--out">Out</span>
+          </div>
+
+          <div class="product-card__body">
+            <p class="product-card__category">
+              <i class="bi bi-camera"></i> Camera
+            </p>
+            <h2 class="product-card__name">Canon Standard Zoom Lens</h2>
+
+            <div class="product-card__rating">
+              <div class="star-rating" role="img" aria-label="Rating: 3.5 de 5 estrellas">
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--half">★</span>
+                <span class="star-rating__star">★</span>
+              </div>
+              <span class="product-card__rating-count">(10)</span>
+            </div>
+
+            <div class="product-card__meta">
+              <span><i class="bi bi-truck"></i> Envío: <strong>$60</strong></span>
+              <span>
+                Stock:
+                <span class="product-card__stock product-card__stock--out">
+                  <i class="bi bi-x-circle-fill"></i> Stock-Out
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div class="product-card__actions">
+            <div class="product-card__price-block">
+              <div class="product-card__price">$400</div>
+              <div>
+                <span class="product-card__original-price">$500</span>
+                <span class="product-card__discount">-20%</span>
+              </div>
+            </div>
+            <button class="product-card__btn-fav" aria-label="Agregar a favoritos">
+              <i class="bi bi-heart"></i> Favourite
+            </button>
+            <button class="product-card__btn-cart product-card__btn-cart--disabled" disabled aria-label="Sin stock">
+              <i class="bi bi-x-circle"></i> Sin Stock
+            </button>
+          </div>
+        </article>
+
+        <!-- PRODUCTO 4: Sony WH-1000XM5 -->
+        <article class="product-card">
+          <div class="product-card__image-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80"
+              alt="Sony WH-1000XM5 Auriculares inalámbricos"
+              loading="lazy"
+            />
+            <span class="product-card__badge">New</span>
+          </div>
+
+          <div class="product-card__body">
+            <p class="product-card__category">
+              <i class="bi bi-headphones"></i> Audio &amp; Headphones
+            </p>
+            <h2 class="product-card__name">Sony WH-1000XM5 Wireless Headphones</h2>
+
+            <div class="product-card__rating">
+              <div class="star-rating" role="img" aria-label="Rating: 4 de 5 estrellas">
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star">★</span>
+              </div>
+              <span class="product-card__rating-count">(28)</span>
+            </div>
+
+            <div class="product-card__meta">
+              <span><i class="bi bi-truck"></i> Envío: <strong>$15</strong></span>
+              <span>
+                Stock:
+                <span class="product-card__stock product-card__stock--available">
+                  <i class="bi bi-check-circle-fill"></i> Disponible
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div class="product-card__actions">
+            <div class="product-card__price-block">
+              <div class="product-card__price">$279</div>
+              <div>
+                <span class="product-card__original-price">$349</span>
+                <span class="product-card__discount">-20%</span>
+              </div>
+            </div>
+            <button class="product-card__btn-fav" aria-label="Agregar a favoritos">
+              <i class="bi bi-heart"></i> Favourite
+            </button>
+            <button class="product-card__btn-cart" aria-label="Agregar al carrito">
+              <i class="bi bi-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+        </article>
+
+        <!-- PRODUCTO 5: iPad Pro -->
+        <article class="product-card">
+          <div class="product-card__image-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&q=80"
+              alt="iPad Pro 12.9 pulgadas M2"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="product-card__body">
+            <p class="product-card__category">
+              <i class="bi bi-tablet"></i> Tablets &amp; Accessories
+            </p>
+            <h2 class="product-card__name">iPad Pro 12.9" M2 Chip 256GB</h2>
+
+            <div class="product-card__rating">
+              <div class="star-rating" role="img" aria-label="Rating: 5 de 5 estrellas">
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+              </div>
+              <span class="product-card__rating-count">(52)</span>
+            </div>
+
+            <div class="product-card__meta">
+              <span><i class="bi bi-truck"></i> Envío: <strong>$30</strong></span>
+              <span>
+                Stock:
+                <span class="product-card__stock product-card__stock--available">
+                  <i class="bi bi-check-circle-fill"></i> Disponible
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div class="product-card__actions">
+            <div class="product-card__price-block">
+              <div class="product-card__price">$899</div>
+              <div>
+                <span class="product-card__original-price">$1099</span>
+                <span class="product-card__discount">-18%</span>
+              </div>
+            </div>
+            <button class="product-card__btn-fav" aria-label="Agregar a favoritos">
+              <i class="bi bi-heart"></i> Favourite
+            </button>
+            <button class="product-card__btn-cart" aria-label="Agregar al carrito">
+              <i class="bi bi-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+        </article>
+
+        <!-- PRODUCTO 6: Teclado Mecánico -->
+        <article class="product-card">
+          <div class="product-card__image-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400&q=80"
+              alt="Teclado mecánico RGB para gaming"
+              loading="lazy"
+            />
+            <span class="product-card__badge">New</span>
+          </div>
+
+          <div class="product-card__body">
+            <p class="product-card__category">
+              <i class="bi bi-keyboard"></i> Computer &amp; Accessories
+            </p>
+            <h2 class="product-card__name">Corsair K70 RGB Mechanical Keyboard</h2>
+
+            <div class="product-card__rating">
+              <div class="star-rating" role="img" aria-label="Rating: 4 de 5 estrellas">
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star star-rating__star--filled">★</span>
+                <span class="star-rating__star">★</span>
+              </div>
+              <span class="product-card__rating-count">(17)</span>
+            </div>
+
+            <div class="product-card__meta">
+              <span><i class="bi bi-truck"></i> Envío: <strong>$18</strong></span>
+              <span>
+                Stock:
+                <span class="product-card__stock product-card__stock--available">
+                  <i class="bi bi-check-circle-fill"></i> Disponible
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div class="product-card__actions">
+            <div class="product-card__price-block">
+              <div class="product-card__price">$109</div>
+              <div>
+                <span class="product-card__original-price">$149</span>
+                <span class="product-card__discount">-27%</span>
+              </div>
+            </div>
+            <button class="product-card__btn-fav" aria-label="Agregar a favoritos">
+              <i class="bi bi-heart"></i> Favourite
+            </button>
+            <button class="product-card__btn-cart" aria-label="Agregar al carrito">
+              <i class="bi bi-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Paginación -->
+      <nav class="pagination-bar" aria-label="Paginación de productos">
+        <button class="pagination-bar__btn" aria-label="Página anterior">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="pagination-bar__btn pagination-bar__btn--active" aria-current="page">1</button>
+        <button class="pagination-bar__btn">2</button>
+        <button class="pagination-bar__btn" aria-label="Página siguiente">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </nav>
+
+    </main>
+  </div>
+
+  <!-- Bootstrap JS (necesario para componentes interactivos) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- =====================================================
+    JAVASCRIPT PROPIO
+    Funciones para:
+    1. Abrir/cerrar el sidebar en móvil
+    2. Toggle de favoritos (cambio de ícono)
+    3. Añadir al carrito (feedback visual)
+  ====================================================== -->
+  <script>
+    /**
+     * Abrir el sidebar en dispositivos móviles
+     * Explicación: Añadimos la clase --open al sidebar,
+     * que en el CSS mueve el panel a left: 0
+     */
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('sidebar--open');
+      document.getElementById('sidebarOverlay').classList.add('sidebar-overlay--visible');
+    }
+
+    /**
+     * Cerrar el sidebar
+     */
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('sidebar--open');
+      document.getElementById('sidebarOverlay').classList.remove('sidebar-overlay--visible');
+    }
+
+    /**
+     * Toggle de favoritos
+     * Explicación: Seleccionamos todos los botones de favorito
+     * y al hacer clic alternamos el ícono lleno/vacío
+     */
+    document.querySelectorAll('.product-card__btn-fav').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const icon = this.querySelector('i');
+        const isFav = icon.classList.contains('bi-heart-fill');
+
+        if (isFav) {
+          icon.classList.remove('bi-heart-fill');
+          icon.classList.add('bi-heart');
+          this.style.borderColor = '';
+          this.style.color = '';
+          this.style.background = '';
+        } else {
+          icon.classList.remove('bi-heart');
+          icon.classList.add('bi-heart-fill');
+          this.style.borderColor = '#e63757';
+          this.style.color = '#e63757';
+          this.style.background = 'rgba(230,55,87,.08)';
+        }
+      });
+    });
+
+    /**
+     * Añadir al carrito con feedback
+     * Explicación: Al hacer clic cambiamos el texto del botón
+     * temporalmente para dar retroalimentación al usuario
+     */
+    document.querySelectorAll('.product-card__btn-cart:not(.product-card__btn-cart--disabled)').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const original = this.innerHTML;
+        this.innerHTML = '<i class="bi bi-check-circle-fill"></i> ¡Agregado!';
+        this.style.background = '#00d97e';
+        this.disabled = true;
+
+        // Actualizar contador del carrito en navbar
+        const badge = document.querySelector('.navbar-top__icon-btn .navbar-top__badge');
+        if (badge) {
+          badge.textContent = String(parseInt(badge.textContent) + 1);
+        }
+
+        setTimeout(() => {
+          this.innerHTML = original;
+          this.style.background = '';
+          this.disabled = false;
+        }, 1800);
+      });
+    });
+  </script>
+
+</body>
+</html>
