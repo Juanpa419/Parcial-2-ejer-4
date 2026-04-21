@@ -206,6 +206,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Bloque: .layout */
 .layout {
+  /* Layout principal con CSS Grid */
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   grid-template-rows: var(--navbar-height) 1fr;
