@@ -36,7 +36,7 @@
    Centraliza todos los valores reutilizables del diseño.
    Cambiar una variable actualiza toda la página.
 ================================================================ */
-
+/* Variables globales y estilos base */
 :root {
 
   /* Paleta de colores principal */
